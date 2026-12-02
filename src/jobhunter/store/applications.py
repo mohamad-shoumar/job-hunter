@@ -137,6 +137,11 @@ def events_for(store: JobStore, job_id: int) -> list[sqlite3.Row]:
     return store.conn.execute("SELECT * FROM events WHERE job_id = ? ORDER BY at, id", (job_id,)).fetchall()
 
 
+def events_of_kind(store: JobStore, kind: str) -> list[sqlite3.Row]:
+    """Every job's events of one kind (portal accounts), oldest first."""
+    return store.conn.execute("SELECT * FROM events WHERE kind = ? ORDER BY at, id", (kind,)).fetchall()
+
+
 # --- across jobs ------------------------------------------------------------------
 
 

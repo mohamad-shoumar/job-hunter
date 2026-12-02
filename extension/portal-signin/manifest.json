@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Jobhunter portal sign-in",
+  "version": "0.1.0",
+  "description": "Fills your job-site email and portal password into Workday, SuccessFactors, Taleo and similar sign-up and sign-in forms.",
+  "permissions": ["storage"],
+  "options_page": "options.html",
+  "action": { "default_title": "Jobhunter portal sign-in: set your portal password", "default_popup": "options.html" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*",
+        "https://*.successfactors.com/*",
+        "https://*.successfactors.eu/*",
+        "https://*.taleo.net/*",
+        "https://*.icims.com/*",
+        "https://*.avature.net/*",
+        "https://*.csod.com/*",
+        "https://*.ultipro.com/*",
+        "https://*.brassring.com/*",
+        "https://jobs.dayforcehcm.com/*"
+      ],
+      "js": ["sites.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

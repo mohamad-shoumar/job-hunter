@@ -1,5 +1,5 @@
 """Command line: `jobhunter run | serve | contacts | tailor | rebuild-cv | cover | inbox | check | dates | grade |
-digest | report | reclassify | show | stats | boards | sources | sponsors | timing`. docs/usage.md has the manual."""
+digest | report | reclassify | show | stats | boards | sources | sponsors | timing | portal`. docs/usage.md has the manual."""
 
 from __future__ import annotations
 
@@ -983,6 +983,64 @@ def _timing_report(args, root: Path, path: Path, now) -> None:
     print(timing.report(records, now, run=args.run, labels=labels, skips=skips, turns=turns, costs=costs), end="")
 
 
+def cmd_portal(args) -> int:
+    """Job-site accounts (portal.py): what a run may create, the account steps, and the verify email.
+    No password ever passes through here: the Chrome extension fills it on the page."""
+    from . import portal
+    from .store.applications import add_event, events_of_kind
+
+    root = resolve_root(args.home)
+    paths = Paths(root)
+    settings = portal.Settings.load(portal.settings_file(root))
+    now = utcnow()
+    if args.action == "verify":
+        from .mailer import GmailInbox, mail_account
+
+        load_dotenv(paths.env_file)
+        account = mail_account()
+        if account is None:
+            print("none: set GMAIL_ADDRESS and GMAIL_APP_PASSWORD in .env so the verify email can be read")
+            return 1
+        since = now - timedelta(minutes=args.since)
+        wait = settings.verify_wait_seconds if args.wait is None else args.wait
+        inbox = GmailInbox(account)
+        try:
+            found = portal.find_verification(inbox, args.url, since, wait=wait)
+        finally:
+            inbox.close()
+        if found is None:
+            print(f"none: no {portal.portal_for(args.url).name} verify email for {portal.host_of(args.url)} "
+                  f"since {since:%Y-%m-%d %H:%M}Z (waited {wait:.0f} s)")
+            return 1
+        print(found.line())
+        return 0
+    store = JobStore(paths.db_file)
+    try:
+        if args.action == "mark":
+            if store.get(args.job) is None:
+                print(f"no job #{args.job}", file=sys.stderr)
+                return 1
+            try:
+                detail = portal.event_detail(args.state, args.url, args.note or "")
+            except ValueError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            add_event(store, args.job, portal.EVENT, detail, now)
+            store.conn.commit()
+            print(f"#{args.job} {detail}")
+            return 0
+        events = events_of_kind(store, portal.EVENT)
+    finally:
+        store.close()
+    left = portal.left_today(events, settings, now)
+    print(f"auto_create: {'on' if settings.auto_create else 'off'}; new accounts in the last 24 h: "
+          f"{portal.created_since(events, now - timedelta(days=1))} of {settings.max_new_per_day}; "
+          f"may create now: {'yes, ' + str(left) + ' left' if left else 'no'}")
+    for host, (state, at, job_id, note) in sorted(portal.latest_by_host(events).items()):
+        print(f"  {host}: {state} {at[:16]} (#{job_id}){': ' + note if note else ''}")
+    return 0
+
+
 def cmd_inbox(args) -> int:
     """Check Gmail for replies and bounces to the emails sent from the app."""
     from .config import OutreachConfig
@@ -1251,6 +1309,23 @@ def main(argv: list[str] | None = None) -> int:
                         "mirroring, snags and notes, past runs")
     t.add_argument("--run", help="a run id (default: the latest)")
     p.set_defaults(func=cmd_timing)
+
+    p = sub.add_parser("portal", help="job-site accounts (Workday, SuccessFactors...): may a run create one, "
+                       "record a step, read the verify email (the Chrome extension fills the password)")
+    psub = p.add_subparsers(dest="action", required=True)
+    psub.add_parser("status", help="auto_create, how many new accounts are left today, every site's last step")
+    t = psub.add_parser("mark", help="record an account step on a job")
+    t.add_argument("job", type=int)
+    t.add_argument("state", choices=("created", "verified", "signed_in", "needs_user"))
+    t.add_argument("url", help="the sign-up or application page (its host names the account)")
+    t.add_argument("--note", help="what happened, in a few words (needs_user: why)")
+    t = psub.add_parser("verify", help="the link or code the site emailed after sign-up: prints 'link <url>', "
+                        "'code <digits>' or 'none: ...' (exit 1)")
+    t.add_argument("url", help="the application page: only a link to this host, or mail from its sender, counts")
+    t.add_argument("--since", type=int, default=15, metavar="MINUTES",
+                   help="only mail newer than this many minutes (default 15: when the sign-up began)")
+    t.add_argument("--wait", type=float, help="seconds to keep looking (default: verify_wait_seconds)")
+    p.set_defaults(func=cmd_portal)
 
     args = parser.parse_args(argv)
     logging.basicConfig(

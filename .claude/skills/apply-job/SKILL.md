@@ -113,7 +113,46 @@ call, 2026-11-18).
 - **Needs a sign-in or an account** (a careers site that wants you to log in or sign up, Workday,
   Proxify's talent account): **not a skip.** Still do steps 2 and 4 (the CV and the LinkedIn
   note) so everything is ready. Then:
-  - **How to make the account** (the user's call, 2026-11-24): press **Continue with Google** (or
+  - **Job-site accounts with the portal extension** (the user's call, 2026-12-03, asked for so runs
+    can sign up like JobCopilot does): on a site the **Jobhunter portal sign-in** extension covers
+    (Workday, SuccessFactors, Taleo, iCIMS, Avature, Cornerstone, UKG, BrassRing, Dayforce:
+    `extension/portal-signin/sites.js`), the extension fills the email and the user's portal
+    password into the sign-up or sign-in form by itself and shows a green note in the page's
+    bottom-left corner ("Jobhunter filled the Workday sign-up form") (`<html data-jh-portal>` says
+    the same). Checked on Workday; the other sites are untested: watch them closely. This is the
+    only way a run makes an account with a password:
+    1. Before each account: `cd ~/job-hunter && .venv/bin/jobhunter portal status`. "may create
+       now: no" (auto_create off, or `max_new_per_day` used up) means sign in only: an account to
+       make goes under **Needs an account** as below.
+    2. **Make the account before filling anything:** Workday's verify link reloads the
+       application, and a form filled as a guest (Circles opens My Information without an account)
+       is lost. Open the site's **Create Account** form (Workday: Sign In at the top → Create
+       Account, or Apply → Apply Manually when it asks). Wait for the green note. Tick the site's
+       own account terms box if it has one and press **Create Account**.
+    3. **Did it work?** The Create Account dialog closes, or the page moves on, or it says to
+       check your email. Workday never says "already exists": when the dialog just stays as it
+       was, the email has an account already, so press its **Sign In** link (the extension fills
+       it), press Sign In once, and go to step 5. When it worked:
+       `jobhunter portal mark <job id> created <page URL>`.
+    4. **Only when the page asks you to verify your email** (or the next page won't go on without
+       it): `jobhunter portal verify <page URL>` (it waits up to 3 min). `link <url>`: navigate
+       the same tab to it (Workday's signs you in and goes back to the application), then
+       `mark <job id> verified <page URL>`. `code <digits>`: don't type it (a code is the
+       user's); mark `needs_user` with the note "verify code" and leave the tab on the code box.
+       `none`: mark `needs_user` with "no verify email". Either way go on to the next job. A
+       site that signs you straight in needs no verify step.
+    5. A Sign In form: the extension fills it; press Sign In. Signed in: mark `signed_in`. A
+       wrong password or the same form again (an older account the user made by hand with another
+       password): never press Forgot password. Mark `needs_user` with the site's words and list
+       the job under **Needs your sign-in**.
+    6. Then fill the application (step 3) as usual.
+    - Never type, paste, read back or reveal a password: never read a password box's value with
+      JavaScript or `read_page`, never open the extension's options page. An orange note ("no
+      portal password saved yet") or no note at all means the extension can't help here: treat it
+      like a site it doesn't cover.
+    - Fill nothing else differently: the application form after sign-in is step 3 as usual, and
+      Submit stays the user's.
+  - **How to make the account** on any other site (the user's call, 2026-11-24): press **Continue with Google** (or
     "Sign in with Google") when the site offers it, and pick the user's Google account. With no
     Google button, fill the site's own sign-up form from `MY_*` in `.env` and the profile (Bain's
     asks for no password). An existing account behind a login page: Continue with Google the same
@@ -124,10 +163,10 @@ call, 2026-11-18).
     report under **Needs an account** and ask "Create accounts on X and Y?". On a yes, make
     them as above, then fill the application (step 3) and stop at Submit as usual. A yes already
     in the user's request for the run that names the site counts.
-  - **Never type a password or a code:** a sign-up form that needs a password (Workday always
-    does), a Google screen asking for the password or a 2-step code, or a code sent by email is
-    the user's. Leave the tab open on it and list the job under **Needs your sign-in** with the
-    URL.
+  - **Never type a password or a code** yourself: a sign-up form that needs a password the
+    extension did not fill, a Google screen asking for the password or a 2-step code, or a code
+    sent by email that `jobhunter portal verify` did not print is the user's. Leave the tab open
+    on it and list the job under **Needs your sign-in** with the URL.
 - The page is open and the job is live: go on to the CV.
 
 ### 2. CV
@@ -284,8 +323,8 @@ the minutes per form site, so name it every time; LinkedIn's URL for Easy Apply)
   job. Never stop the whole run because of one job.
 - **CAPTCHA:** don't solve it. Fill what you can, leave the tab open and list it under **Needs
   your sign-in** (step 1): never Skip a job for this.
-- **Account sign-up:** the account rules in step 1 (Google first, a yes per site, never a
-  password). Proxify ("Get paid, not played" postings, often re-posted on job boards) always
+- **Account sign-up:** the account rules in step 1 (the portal extension on the sites it
+  covers, else Google first and a yes per site; never type a password yourself). Proxify ("Get paid, not played" postings, often re-posted on job boards) always
   needs a talent account.
 - Finish at the final **Apply/Submit** button. Don't press it. Leave the tab open.
 
@@ -435,6 +474,8 @@ any. Group them like this (the user's request, 2026-10-31):
 And, separately:
 - **Needs an account**: every site where an account is the only thing left, whether it offers
   Continue with Google, and the question "Create accounts on X and Y?" (step 1).
+- **Accounts made**: every portal account this run created or signed in to (site, job, and
+  whether the verify email came), as `jobhunter portal status` lists them.
 - **Needs your sign-in**: every job left in To apply because it needs a password, a code or a
   CAPTCHA only the user can give, with the URL of the tab left open and whether the CV and
   LinkedIn note are ready.

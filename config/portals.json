@@ -1,0 +1,5 @@
+{
+  "auto_create": false,
+  "max_new_per_day": 5,
+  "verify_wait_seconds": 180
+}

@@ -65,6 +65,7 @@ that holds `config/`) and `-v` (debug logging).
 | `jobhunter linkedin <id>` | the job's one LinkedIn person and the note to send them (`--url`, `--note`; nothing given: shows what is stored) |
 | `jobhunter links [ids] [--skip-closed] [--dry-run]` | the real application page of the To apply column's freehire and Arbeitnow jobs (their Apply redirect followed to the employer's form, stored as the job's link) and which freehire or LinkedIn postings are closed; `--skip-closed` moves those to Closed as skipped, quoting why. The daily run does the links step too (closed ones only listed) |
 | `jobhunter timing mark <id> <step>` | the apply-job skill's step timer: `start`, `mark <id or -> <step>` (`--site <form URL>` on a `form` mark), `snag <id> "what" --fix "..."`, `note <id> "what"`, `mirror <id> before\|after --must "a; b"` (where the posting's must-haves are on the job's CV: the skim zone, elsewhere, or missing; kept in the open run); `report` prints a one-line summary, the run's cost (tool calls and tokens from Claude Code's session log, kept in `data/apply_timing_costs.json`), minutes, tool calls and tokens per application ready, minutes and tool calls per step, minutes per job (skipped jobs on one row), why jobs were skipped (the app's Skip reasons in the run's window), minutes per form by site, mirroring before and after, the snags and notes, and earlier runs (`data/apply_timing.jsonl`) |
+| `jobhunter portal status` | job-site accounts (see [Job-site accounts](#job-site-accounts)): `status` (may a run create one now, every site's last step), `mark <id> created\|verified\|signed_in\|needs_user <url> [--note]`, `verify <url> [--since MIN] [--wait S]` (prints the link or code the site emailed after sign-up) |
 | `jobhunter contacts` | find who to email for shortlisted jobs without a contact, best fit first (`--limit N`, `--no-claude`, or job ids) |
 | `jobhunter tailor <id>` | a CV tailored to that job, in `resume/output/` (`--replace-edits` to redo one you edited) |
 | `jobhunter rebuild-cv <id>` | after you edit a job's CV text in `resume/versions/`, rebuild its PDF (no AI) and list lines that say more than your profile |
@@ -481,6 +482,24 @@ Gmail's All Mail read-only, without marking anything read:
 Follow-up 1 is due 4 business days after the first email, follow-up 2 seven more (`follow_up_business_days`).
 They show in Today, pre-written, one click each. No reply after the whole schedule plus 7 business days
 (`ghost_after_business_days`): the job closes as ghosted, and a late reply reopens it.
+
+### Job-site accounts
+
+Workday, SuccessFactors, Taleo, iCIMS and similar sites want an account per employer before you can
+apply. Two pieces let the apply-job skill make it without ever handling the password:
+
+- **The Chrome extension** in `extension/portal-signin/` (load it once: its README) keeps one email and
+  one portal password you choose, and fills them into those sites' sign-up and sign-in forms by itself.
+  The model only presses Create Account.
+- **`jobhunter portal verify <url>`** reads Gmail (read-only) for the email the site sends after
+  sign-up and prints the link to open (Workday) or the code (SuccessFactors; the user types a code, the skill never does). It counts only
+  mail that came after the sign-up began, from that site's sender, and a link only to the job's own
+  host (`src/jobhunter/portal.py`).
+
+`config/portals.json`: `auto_create` (false: the skill only signs in, and lists the sites that need
+an account), `max_new_per_day` (accounts made in any 24 hours), `verify_wait_seconds`. Every step
+is an event on the job, so `jobhunter portal status` lists where you have accounts. An account you
+made earlier with another password is never reset: the skill lists it under Needs your sign-in.
 
 ### Setup for outreach
 

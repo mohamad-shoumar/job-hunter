@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobhunter portal sign-in</title>
+  <style>
+    body { font: 14px/1.45 system-ui, sans-serif; margin: 16px; min-width: 340px; max-width: 520px; color: #111; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 6px 0 12px; color: #444; }
+    label { display: block; font-weight: 600; margin: 12px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    button { font: inherit; padding: 6px 10px; cursor: pointer; }
+    #status { margin-top: 10px; min-height: 1.4em; color: #047857; }
+  </style>
+</head>
+<body>
+  <h1>Jobhunter portal sign-in</h1>
+  <p>One email and one password for every job site that wants an account (Workday, SuccessFactors,
+    Taleo...). The extension fills them into those sites' sign-up and sign-in forms; nothing else
+    sees the password. Use a password you use nowhere else.</p>
+  <label for="email">Email</label>
+  <input id="email" type="email" autocomplete="off">
+  <label for="password">Portal password</label>
+  <input id="password" type="password" autocomplete="off">
+  <div class="row">
+    <button id="generate" type="button">Make a strong one</button>
+    <button id="show" type="button">Show</button>
+    <button id="save" type="button">Save</button>
+  </div>
+  <div id="status"></div>
+  <p>Sites keep their own rules (8+ characters, upper and lower case, a number, a symbol); a made one
+    meets them. Keep a copy in your password manager: you need it to sign in by hand.</p>
+  <script src="options.js"></script>
+</body>
+</html>

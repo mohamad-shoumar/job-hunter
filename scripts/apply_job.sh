@@ -64,7 +64,7 @@ fi
 
 prompt="Use the apply-job skill (Skill tool) to work through the To apply column at http://127.0.0.1:8765/#pipeline, top to bottom.
 
-This run was started by the evening schedule, right after the job fetch. Nobody is at the computer: never ask a question or wait for an answer; make the sensible choice, note it and keep going, as the skill says. Everything in the skill still holds, the hard stops above all: never press the final Apply/Submit, never press Connect, Message or Follow, never create an account or type a password.
+This run was started by the evening schedule, right after the job fetch. Nobody is at the computer: never ask a question or wait for an answer; make the sensible choice, note it and keep going, as the skill says. Everything in the skill still holds, the hard stops above all: never press the final Apply/Submit, never press Connect, Message or Follow, never type a password. Create a job-site account only the skill's portal way (step 1: the portal extension fills the password, within the limit jobhunter portal status gives); any other account waits for the user under Needs an account.
 
 $already
 
