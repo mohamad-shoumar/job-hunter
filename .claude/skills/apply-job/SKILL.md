@@ -120,13 +120,15 @@ call, 2026-11-18).
     password into the sign-up or sign-in form by itself and shows a green note in the page's
     bottom-left corner ("Jobhunter filled the Workday sign-up form") (`<html data-jh-portal>` says
     the same). Checked live 2026-12-04 on all nine: Workday end to end (account, verify link,
-    sign-in); iCIMS end to end (no verify email); the others' forms fill. What each site does:
+    sign-in); iCIMS end to end (no verify email); the others' forms fill. Seen on one employer
+    each, so go by what the page shows:
     - **iCIMS** asks for the email alone first: the note says "filled the iCIMS email step";
       tick the privacy notice, press Next. The next page is the profile (CV, login, password, your
       details) and **Create Profile** makes the account and signs you in; fill it as step 3 says.
-    - **Cornerstone** and **Avature** usually let you apply with no account: apply as a guest.
-    - **SuccessFactors** sign-up has a reCAPTCHA ("No soy un robot" / "I'm not a robot") and
-      emails a code: fill the rest, leave the tab, mark `needs_user` "captcha".
+    - **Cornerstone** (GMV) and **Avature** (its own site) let you apply with no account: when a
+      page offers that, apply as a guest.
+    - **SuccessFactors** (Seidor) showed a reCAPTCHA ("No soy un robot") on sign-up, and the site
+      emails a code.
     - **UKG** and **Dayforce** move sign-in to their own sites (signin-us.ultipro.com,
       dfid.dayforcehcm.com); the extension follows. **BrassRing** asks you to agree to the
       employer's privacy policy before its sign-up.
