@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jobhunter portal sign-in",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fills your job-site email and portal password into Workday, SuccessFactors, Taleo and similar sign-up and sign-in forms.",
   "permissions": ["storage"],
   "options_page": "options.html",
@@ -19,7 +19,8 @@
         "https://*.csod.com/*",
         "https://*.ultipro.com/*",
         "https://*.brassring.com/*",
-        "https://jobs.dayforcehcm.com/*"
+        "https://jobs.dayforcehcm.com/*",
+        "https://dfid.dayforcehcm.com/*"
       ],
       "js": ["sites.js", "content.js"],
       "run_at": "document_idle",

@@ -21,6 +21,7 @@ After changing a file here, press the reload arrow on the extension's card in `c
 ## What it does and doesn't do
 
 - Fills only empty boxes: email (and "confirm email", "user name") and the password boxes.
+- On a site that asks for the email alone first (iCIMS), fills that email box and says so ("email step").
 - Never presses a button, never ticks a box, never fills a site's robot-trap box.
 - Runs only on the sites in `sites.js` (and the hosts in `manifest.json`).
 - The password lives in Chrome's storage for this extension only. Web pages can't read it, except the

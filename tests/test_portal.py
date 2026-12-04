@@ -253,3 +253,51 @@ def test_the_extension_lists_only_files_it_has():
 def test_the_extension_scripts_parse():
     for name in ("sites.js", "content.js", "options.js"):
         subprocess.run(["node", "--check", str(EXTENSION / name)], check=True)
+
+
+# The sign-in and sign-up pages each site's Apply led to in the live check of 2026-12-04 (made-up job paths).
+SIGN_IN_PAGES = {
+    "https://circles.wd103.myworkdayjobs.com/en-US/Circles/login": "Workday",
+    "https://career2.successfactors.eu/career": "SuccessFactors",
+    "https://drhorton.taleo.net/careersection/iam/accessmanagement/login.jsf": "Taleo",
+    "https://emeacareers-example.icims.com/jobs/123/engineer/login": "iCIMS",
+    "https://careers.avature.net/en_US/main/Login": "Avature",
+    "https://gmv.csod.com/ats/careersite/createprofile.aspx": "Cornerstone",
+    "https://signin-us.ultipro.com/u/signup": "UKG",
+    "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad": "BrassRing",
+    "https://dfid.dayforcehcm.com/globalidentity/account/login": "Dayforce",
+}
+
+
+def _match_patterns(pattern: str, url: str) -> bool:
+    """Chrome's match pattern rule for the https://*.host/path* shapes the manifest uses."""
+    import fnmatch
+
+    scheme_host, _, path = pattern.partition("://")[2].partition("/")
+    host = url.split("://")[1].split("/")[0]
+    rest = "/" + url.split("://")[1].partition("/")[2]
+    host_ok = host == scheme_host or (scheme_host.startswith("*.") and host.endswith(scheme_host[1:]))
+    return host_ok and fnmatch.fnmatchcase(rest, "/" + path)
+
+
+@pytest.mark.parametrize("url,name", SIGN_IN_PAGES.items())
+def test_each_sites_sign_in_page_is_covered_by_the_manifest(url, name):
+    matches = json.loads((EXTENSION / "manifest.json").read_text())["content_scripts"][0]["matches"]
+    assert any(_match_patterns(m, url) for m in matches), url
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_each_sites_sign_in_page_is_in_sites_js():
+    script = (EXTENSION / "sites.js").read_text() + """
+const pages = JSON.parse(process.argv[1]);
+const out = {};
+for (const url of Object.keys(pages)) {
+  const u = new URL(url);
+  const site = SITES.find((s) => s.host.test(u.hostname) && (!s.path || s.path.test(u.pathname)));
+  out[url] = site ? site.name : null;
+}
+console.log(JSON.stringify(out));
+"""
+    found = subprocess.run(["node", "-e", script, json.dumps(SIGN_IN_PAGES)], check=True,
+                           capture_output=True, text=True).stdout
+    assert json.loads(found) == SIGN_IN_PAGES

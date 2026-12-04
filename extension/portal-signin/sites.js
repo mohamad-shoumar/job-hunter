@@ -14,6 +14,10 @@ const HONEYPOT = /bee ?catcher|honey ?pot|robots? only|leave (this )?(field )?(b
 const EMAIL_WORDS = /e-?mail|user ?name|user ?id|login ?(id|name)|sign-?in ?name/i;
 const NOT_EMAIL = /phone|first ?name|last ?name|full ?name|company|website|url|code|search/i;
 const SIGNUP_WORDS = /create (an |your )?account|register|sign ?up|new (user|account)|verify (new )?password|confirm password|re-?enter password/i;
+// A sign-in box often says "not registered yet? click New user": a Forgot link marks it as sign-in.
+const SIGNIN_WORDS = /forgot|reset (your )?password/i;
+// An email-only first step ("Enter your email to see if you have a profile", iCIMS).
+const EMAIL_STEP_WORDS = /sign ?in|log ?in|get started|enter your e-?mail|returning|create (an |your )?(account|profile)/i;
 
 function isVisible(el) {
   if (!el || el.disabled || el.readOnly || el.type === "hidden") return false;
@@ -40,17 +44,30 @@ function isEmailBox(el) {
   return EMAIL_WORDS.test(words) && !NOT_EMAIL.test(words.replace(EMAIL_WORDS, ""));
 }
 
+// The page asks for the email alone first and shows the password boxes on the next page: the email
+// box is the only box to type in within its form, and the form talks about signing in.
+function emailStep(doc) {
+  const boxes = [...doc.querySelectorAll("input")].filter(isEmailBox);
+  if (boxes.length !== 1) return null;
+  const form = boxes[0].form || boxes[0].closest('[role="dialog"], section, main') || doc.body;
+  const typed = [...form.querySelectorAll("input, textarea, select")]
+    .filter((el) => isVisible(el) && !["checkbox", "radio", "submit", "button", "hidden"].includes(el.type));
+  if (typed.length !== 1 || !EMAIL_STEP_WORDS.test((form.innerText || "").slice(0, 2000))) return null;
+  return { kind: "email", email: boxes, password: [] };
+}
+
 function genericForm(doc) {
   const passwords = [...doc.querySelectorAll('input[type="password"]')]
     .filter((el) => isVisible(el) && !HONEYPOT.test(describe(el)));
-  if (!passwords.length) return null;
+  if (!passwords.length) return emailStep(doc);
   // The box holding the first password box and its neighbours: its form, else the dialog or section.
   const first = passwords[0];
   const box = first.form || first.closest('[role="dialog"], form, section, main, article') || doc.body;
   const password = passwords.filter((el) => box.contains(el));
   const email = [...box.querySelectorAll("input")].filter(isEmailBox);
+  const text = (box.innerText || "").slice(0, 2000);
   const signup = password.length >= 2 || password.some((el) => el.autocomplete === "new-password") ||
-    SIGNUP_WORDS.test((box.innerText || "").slice(0, 2000));
+    (SIGNUP_WORDS.test(text) && !SIGNIN_WORDS.test(text));
   return { kind: signup ? "signup" : "signin", email, password };
 }
 
@@ -72,6 +89,10 @@ const SITES = [
   { name: "Avature", host: /\.avature\.net$/i, find: genericForm },
   { name: "Cornerstone", host: /\.csod\.com$/i, path: /careersite/i, find: genericForm },
   { name: "UKG", host: /^recruiting\d*\.ultipro\.com$/i, find: genericForm },
+  // UKG's Apply sends you to its own sign-in site (/u/login, /u/signup).
+  { name: "UKG", host: /^signin(-[a-z]+)?\.ultipro\.com$/i, path: /^\/u\//, find: genericForm },
   { name: "BrassRing", host: /\.brassring\.com$/i, find: genericForm },
   { name: "Dayforce", host: /^jobs\.dayforcehcm\.com$/i, find: genericForm },
+  // Dayforce's Create account / Sign in live on Dayforce Identity.
+  { name: "Dayforce", host: /^dfid\.dayforcehcm\.com$/i, find: genericForm },
 ];

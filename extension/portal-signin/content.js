@@ -2,7 +2,7 @@
 // whoever drives the browser (you, or Claude in apply-job) never types or sees the password. It only
 // fills boxes that are empty, never presses a button, and runs only on the sites in sites.js.
 // A small note in the page's corner says what it did; the page's <html> carries the same state in
-// data-jh-portal ("signup-filled", "signin-filled", "no-password").
+// data-jh-portal ("signup-filled", "signin-filled", "email-filled", "no-password").
 
 /* global SITES */
 
@@ -57,6 +57,10 @@
     form.email.forEach((el) => fill(el, creds.email));
     form.password.forEach((el) => fill(el, creds.password));
     fresh.forEach((el) => filled.add(el));
+    if (form.kind === "email") {
+      note("email-filled", `Jobhunter filled the ${site.name} email step (the password comes on the next page).`);
+      return;
+    }
     const what = form.kind === "signup" ? "sign-up" : "sign-in";
     note(`${form.kind}-filled`, `Jobhunter filled the ${site.name} ${what} form (email and portal password).`);
   }

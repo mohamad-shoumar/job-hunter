@@ -119,8 +119,19 @@ call, 2026-11-18).
     `extension/portal-signin/sites.js`), the extension fills the email and the user's portal
     password into the sign-up or sign-in form by itself and shows a green note in the page's
     bottom-left corner ("Jobhunter filled the Workday sign-up form") (`<html data-jh-portal>` says
-    the same). Checked on Workday; the other sites are untested: watch them closely. This is the
-    only way a run makes an account with a password:
+    the same). Checked live 2026-12-04 on all nine: Workday end to end (account, verify link,
+    sign-in); iCIMS end to end (no verify email); the others' forms fill. What each site does:
+    - **iCIMS** asks for the email alone first: the note says "filled the iCIMS email step";
+      tick the privacy notice, press Next. The next page is the profile (CV, login, password, your
+      details) and **Create Profile** makes the account and signs you in; fill it as step 3 says.
+    - **Cornerstone** and **Avature** usually let you apply with no account: apply as a guest.
+    - **SuccessFactors** sign-up has a reCAPTCHA ("No soy un robot" / "I'm not a robot") and
+      emails a code: fill the rest, leave the tab, mark `needs_user` "captcha".
+    - **UKG** and **Dayforce** move sign-in to their own sites (signin-us.ultipro.com,
+      dfid.dayforcehcm.com); the extension follows. **BrassRing** asks you to agree to the
+      employer's privacy policy before its sign-up.
+    - Any CAPTCHA or "I'm not a robot" box: never tick or solve it. Mark `needs_user` "captcha".
+    This is the only way a run makes an account with a password:
     1. Before each account: `cd ~/job-hunter && .venv/bin/jobhunter portal status`. "may create
        now: no" (auto_create off, or `max_new_per_day` used up) means sign in only: an account to
        make goes under **Needs an account** as below.
@@ -135,7 +146,9 @@ call, 2026-11-18).
        it), press Sign In once, and go to step 5. When it worked:
        `jobhunter portal mark <job id> created <page URL>`.
     4. **Only when the page asks you to verify your email** (or the next page won't go on without
-       it): `jobhunter portal verify <page URL>` (it waits up to 3 min). `link <url>`: navigate
+       it): run `jobhunter portal verify <page URL>` straight away, with no other step in between
+       (it looks every 2 s, waits up to 3 min; Workday's email came 20 s after Create Account).
+       `link <url>`: navigate
        the same tab to it (Workday's signs you in and goes back to the application), then
        `mark <job id> verified <page URL>`. `code <digits>`: don't type it (a code is the
        user's); mark `needs_user` with the note "verify code" and leave the tab on the code box.
