@@ -496,8 +496,8 @@ apply. Two pieces let the apply-job skill make it without ever handling the pass
   mail that came after the sign-up began, from that site's sender, and a link only to the job's own
   host (`src/jobhunter/portal.py`).
 
-`config/portals.json`: `auto_create` (false: the skill only signs in, and lists the sites that need
-an account), `max_new_per_day` (accounts made in any 24 hours), `verify_wait_seconds`. Every step
+`config/portals.json`: `auto_create` (on since a live run on 2026-12-04; false: the skill only signs in, and lists the
+sites that need an account), `max_new_per_day` (accounts made in any 24 hours), `verify_wait_seconds`. Every step
 is an event on the job, so `jobhunter portal status` lists where you have accounts. An account you
 made earlier with another password is never reset: the skill lists it under Needs your sign-in.
 
