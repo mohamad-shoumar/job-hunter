@@ -64,7 +64,8 @@ PORTALS: list[Portal] = [
         "successfactors",
         host=re.compile(r"(?:^|\.)successfactors\.(?:com|eu)$|^jobs\.sap\.com$", re.I),
         sender=re.compile(r"@(?:[\w-]+\.)*(?:successfactors\.(?:com|eu)|sap\.com)$", re.I),
-        link=None,
+        # Older career sites (career2...) send an activation link back to the same site, with a hash.
+        link=re.compile(r"https?://[^\s\"'<>]*?[?&]hash=[^\s\"'<>]+", re.I),
         code=re.compile(r"(?:passcode|verification code|one-time password)\D{0,60}?\b(\d{4,8})\b", re.I),
         gmail="from:(successfactors.com OR successfactors.eu OR sap.com)",
     ),

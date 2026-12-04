@@ -58,6 +58,17 @@ def test_mail_from_before_the_sign_up_never_counts():
     assert portal.verification_in(workday_mail(at=NOW - timedelta(hours=1)), JOB, SINCE) is None
 
 
+def test_successfactors_activation_link():
+    link = ("https://career2.successfactors.eu/career?company=acmecons&amp;email=x%40example.com&amp;hash=AbC123"
+            "&amp;career_job_req_id=10&amp;career_email_url=true")
+    msg = mail("Acme Careers <system@successfactors.eu>", "Creación de cuenta en Portal de Empleo",
+               f'<p>Active su cuenta: <a href="{link}">aquí</a></p>', html=True)
+    found = portal.verification_in(msg, "https://career2.successfactors.eu/career?company=acmecons", SINCE)
+    assert found.kind == "link" and "hash=AbC123" in found.value and "&amp;" not in found.value
+    # the same link sent for another host is not ours
+    assert portal.verification_in(msg, "https://career5.successfactors.eu/career?company=acmecons", SINCE) is None
+
+
 def test_successfactors_passcode():
     msg = mail("Acme Careers <system@successfactors.com>", "One-Time Password for Candidate Account Verification",
                "Hello, Your passcode for account verification is 482913 Enter this passcode on the Career "
