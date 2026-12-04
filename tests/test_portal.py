@@ -92,7 +92,7 @@ class FakeInbox:
     """Answers like mailer.GmailInbox: empty until the email arrives on the given poll."""
 
     def __init__(self, arrives_on: int):
-        self.arrives_on, self.polls, self.queries = arrives_on, 0, []
+        self.arrives_on, self.polls, self.queries, self.fetches = arrives_on, 0, [], 0
 
     def open_all_mail(self):
         return "[Gmail]/All Mail"
@@ -103,6 +103,7 @@ class FakeInbox:
         return [7] if self.polls >= self.arrives_on else []
 
     def full(self, uid):
+        self.fetches += 1
         return workday_mail()
 
 
@@ -121,6 +122,31 @@ def test_find_gives_up_after_the_wait():
                                     sleep=lambda s: clock.__setitem__(0, clock[0] + s), clock=lambda: clock[0],
                                     now=lambda: NOW) is None
     assert inbox.polls == 4  # at 0, 10, 20 and 30 s
+
+
+class StaleInbox(FakeInbox):
+    """An older, unrelated email from the same sender is there from the start."""
+
+    def search_raw(self, query):
+        self.polls += 1
+        return [5, 7] if self.polls >= self.arrives_on else [5]
+
+    def full(self, uid):
+        self.fetches += 1
+        return workday_mail() if uid == 7 else None
+
+
+def test_find_looks_every_2_seconds_and_fetches_each_email_once():
+    inbox, clock, waits = StaleInbox(arrives_on=4), [0.0], []
+
+    def sleep(s):
+        waits.append(s)
+        clock[0] += s
+
+    found = portal.find_verification(inbox, JOB, SINCE, wait=60, sleep=sleep, clock=lambda: clock[0],
+                                     now=lambda: NOW)
+    assert found.kind == "link" and waits == [2, 2, 2]
+    assert inbox.fetches == 2  # uid 5 once (not on every look), uid 7 once
 
 
 def test_the_gmail_search_covers_the_whole_window():

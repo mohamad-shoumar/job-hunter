@@ -169,17 +169,23 @@ def gmail_query(url: str, since: datetime, now: datetime) -> str:
     return f"newer_than:{days}d {portal_for(url).gmail}".strip()
 
 
-def find_verification(inbox, url: str, since: datetime, wait: float = 0, poll: float = 10,
+def find_verification(inbox, url: str, since: datetime, wait: float = 0, poll: float = 2,
                       sleep: Callable[[float], None] = time.sleep,
                       clock: Callable[[], float] = time.monotonic,
                       now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> Verification | None:
     """Look in Gmail until the email comes or `wait` seconds pass. `inbox` is a `mailer.GmailInbox`
-    (already logged in): only its read-only search and fetch are used, and nothing is marked read."""
+    (already logged in): only its read-only search and fetch are used, and nothing is marked read.
+    One look takes about 2 s and sites send within seconds, so it looks every `poll` (2) seconds,
+    fetching each email once."""
     inbox.open_all_mail()
     deadline = clock() + wait
+    fetched: dict[int, Message | None] = {}
     while True:
         uids = inbox.search_raw(gmail_query(url, since, now()))[-30:]
-        messages = [m for m in (inbox.full(uid) for uid in reversed(uids)) if m is not None]
+        for uid in uids:
+            if uid not in fetched:
+                fetched[uid] = inbox.full(uid)
+        messages = [m for m in (fetched[uid] for uid in reversed(uids)) if m is not None]
         found = newest_verification(messages, url, since)
         if found or clock() >= deadline:
             return found
